@@ -1,4 +1,5 @@
 import sqlite3
+import pytest
 
 from pulseops.database import (
     initialize_database,
@@ -75,3 +76,44 @@ def test_insert_multiple_metrics(test_db, sample_metrics):
     connection.close()
 
     assert result[0] == len(metrics["timestamp"])
+
+@pytest.mark.parametrize(
+        "limit, expected_count",
+        [
+          (0, 0),
+          (1, 1),
+          (2, 2),
+          (3, 3),
+          (5, 3),
+          (100, 3)  
+        ]
+)
+def test_get_recent_metrics_limit(populated_db, limit, expected_count):
+    """Verify that retrieval respects the requested record limit."""
+
+    # Act
+    recent_metrics = get_recent_metrics(limit=limit, db_path=populated_db)
+
+    # Assert
+    assert len(recent_metrics) == expected_count
+
+def test_get_recent_metrics_order(populated_db):
+    """Verify that measurements are returned newest first."""
+
+    # Arrange
+    limit = 3
+
+    # Act
+    recent_metrics = get_recent_metrics(
+        limit=limit,
+        db_path=populated_db
+    )
+
+    timestamps = [
+        record[1] for record in recent_metrics
+    ]
+
+    # Assert
+    assert len(timestamps) == limit
+    assert timestamps == sorted(timestamps, reverse=True)
+    

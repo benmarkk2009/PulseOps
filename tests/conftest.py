@@ -1,5 +1,5 @@
 import pytest
-from pulseops.database import initialize_database
+from pulseops.database import initialize_database, insert_metrics
 from datetime import datetime, timedelta, timezone
 
 @pytest.fixture
@@ -37,3 +37,14 @@ def sample_metrics():
             "cpu_cores": [8] * n
         }
     return generate_metrics
+
+@pytest.fixture
+def populated_db(test_db, sample_metrics):
+    """Provide a database populated with sample measurements."""
+
+    metrics = sample_metrics(n=3)
+
+    for reading in zip(*metrics.values(), strict=True):
+        metric = dict(zip(metrics.keys(), reading))
+        insert_metrics(metric, db_path=test_db)
+    return test_db
