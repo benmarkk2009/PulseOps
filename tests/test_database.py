@@ -116,4 +116,42 @@ def test_get_recent_metrics_order(populated_db):
     # Assert
     assert len(timestamps) == limit
     assert timestamps == sorted(timestamps, reverse=True)
-    
+
+def test_get_recent_metrics_values(
+        populated_db, sample_metrics
+):
+    """Verify the accuracy of the retrieved metrics values."""
+
+    # Arrange
+    limit = 3
+    expected_metrics = sample_metrics(n=limit)
+
+    # Act
+    recent_metrics = get_recent_metrics(
+        limit=limit,
+        db_path=populated_db
+    )
+
+    expected_rows = list(
+        zip(*expected_metrics.values(), strict=True)
+    )[::-1]
+
+    actual_rows = [
+        record[1:] for record in recent_metrics
+    ]
+    # Assert
+    assert expected_rows == actual_rows
+
+def test_get_recent_metrics_empty_database(test_db):
+    """Verify that an empty database returns no records."""
+    # Arrange
+    limit = 5
+
+    # Act
+    recent_metrics = get_recent_metrics(
+        limit=limit,
+        db_path=test_db
+        )
+
+    # Assert
+    assert recent_metrics == []
