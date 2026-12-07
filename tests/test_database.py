@@ -155,3 +155,45 @@ def test_get_recent_metrics_empty_database(test_db):
 
     # Assert
     assert recent_metrics == []
+
+def test_get_system_statistics_values(
+        populated_db, sample_metrics
+):
+    """Verify the accuracy of database aggregate statistics."""
+
+    # Arrange
+    metrics = sample_metrics(n=3)
+
+    expected_statistics = {
+            "average_cpu": (
+                sum(metrics["cpu_usage"])/len(metrics["cpu_usage"])
+            ),
+            "peak_memory": max(metrics["memory_usage"]),
+            "minimum_cpu": min(metrics["cpu_usage"]),
+            "total_measurements": len(metrics["timestamp"])
+    }
+
+    # Act
+    statistics = get_system_statistics(
+        db_path=populated_db
+    )
+
+    # Assert
+    assert statistics == expected_statistics
+
+def test_get_system_statistics_empty_database(test_db):
+    """Verify aggregate statistics for an empty database."""
+
+    # Arrange
+    expected_statistics = {
+        "average_cpu": None,
+        "peak_memory": None,
+        "minimum_cpu": None,
+        "total_measurements": 0
+    }
+    # Act
+    statistics = get_system_statistics(
+        db_path=test_db
+    )
+
+    assert statistics == expected_statistics
