@@ -196,4 +196,5 @@ def test_get_system_statistics_empty_database(test_db):
         db_path=test_db
     )
 
+    # Assert
     assert statistics == expected_statistics
