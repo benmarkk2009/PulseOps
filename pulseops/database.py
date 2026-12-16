@@ -3,7 +3,25 @@ import sqlite3
 DATABASE_PATH = "pulseops.db"
 
 def initialize_database(db_path=DATABASE_PATH):
-    """Create and initialize the PulseOps database."""
+    """Create the PulseOps database and ensure its metrics table exists.
+
+    The table stores timestamped CPU, memory, and disk usage
+    measurements, along with the logical processor count.
+
+    Args:
+        db_path (str): Path to the SQLite database file.
+            Defaults to DATABASE_PATH ("pulseops.db").
+
+    Raises:
+        sqlite3.Error: If a database operation fails.
+
+    Notes:
+        Creates the database file and metrics table if needed
+        without deleting existing measurements.
+
+        Prints a confirmation message after successful
+        initialization.
+    """
     connection = sqlite3.connect(db_path)
 
     connection.execute("""
@@ -23,7 +41,26 @@ def initialize_database(db_path=DATABASE_PATH):
     connection.close()
 
 def insert_metrics(metrics, db_path=DATABASE_PATH):
-    """Insert a system metrics dictionary into the database."""
+    """Insert one system metrics measurement into SQLite.
+
+    Args:
+        metrics (dict): System measurements containing:
+            timestamp (str): ISO 8601 UTC timestamp.
+            cpu_usage (float): CPU utilization percentage.
+            memory_usage (float): Memory utilization percentage.
+            disk_usage (float): Disk utilization percentage.
+            cpu_cores (int or None): Logical processor count.
+        db_path (str): Path to the SQLite database file.
+            Defaults to DATABASE_PATH ("pulseops.db").
+
+    Raises:
+        KeyError: If a required metrics key is missing.
+        sqlite3.Error: If a database operation fails.
+
+    Notes:
+        Inserts one row into the metrics table and commits
+        the transaction to persist the measurement.
+    """
     connection = sqlite3.connect(db_path)
 
     connection.execute("""
