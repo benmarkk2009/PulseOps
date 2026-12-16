@@ -82,15 +82,3 @@ def get_system_statistics(db_path=DATABASE_PATH):
 
     connection.close()
     return(statistics)
-
-if __name__ == "__main__":
-    from pulseops.monitor import collect_metrics
-
-    initialize_database()
-
-    system_metrics = collect_metrics()
-    insert_metrics(system_metrics)
-    print("Metrics saved successfully!")
-
-    recent_metrics = get_recent_metrics(limit=5)
-    print(recent_metrics)
